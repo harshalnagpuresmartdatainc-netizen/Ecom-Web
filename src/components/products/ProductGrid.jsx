@@ -1,6 +1,9 @@
 
+"use client";
+
 import React from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useDispatch, useSelector } from 'react-redux'
 import { toast } from 'sonner'
 import like from "../../assets/images/ui/like.svg"
@@ -8,7 +11,7 @@ import { addToWishlist, removeFromWishlist, fetchWishlist } from '../../store/sl
 
 const ProductGrid = ({products, loading, error}) => {
   const dispatch = useDispatch()
-  const navigate = useNavigate()
+  const router = useRouter()
   const { user } = useSelector((state) => state.auth)
   const { wishlist } = useSelector((state) => state.wishlist)
   
