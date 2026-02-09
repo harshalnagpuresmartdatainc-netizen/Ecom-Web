@@ -1,9 +1,5 @@
 /**
  * Utility functions for handling environment variables
- * 
- * Handles cases where env vars might be incorrectly formatted with quotes or semicolons:
- * - VITE_VAR="value"; (incorrect)
- * - VITE_VAR=value (correct)
  */
 
 /**
@@ -28,7 +24,7 @@ export const cleanEnvVar = (value) => {
  */
 export const getDefaultGender = (defaultValue = "female") => {
   const raw = cleanEnvVar(
-    import.meta.env.VITE_DEFAULT_AVATAR_GENDER_KEY || defaultValue
+    process.env.NEXT_PUBLIC_DEFAULT_AVATAR_GENDER_KEY || defaultValue
   ).toLowerCase();
   
   return raw === "male" ? "male" : "female";

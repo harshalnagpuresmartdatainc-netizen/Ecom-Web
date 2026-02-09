@@ -1,16 +1,19 @@
+"use client";
+
 import React, { useState } from "react";
 import { HiMagnifyingGlass, HiMiniXMark } from "react-icons/hi2";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useRouter } from "next/navigation";
 import {
   fetchProductsByFilters,
   setFilters,
 } from "../../store/slices/productsSlice";
+
 const SearchBar = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleSearchToggle = () => {
     setIsOpen(!isOpen);
@@ -20,7 +23,7 @@ const SearchBar = () => {
     e.preventDefault();
     dispatch(setFilters({ search: searchTerm }));
     dispatch(fetchProductsByFilters({ search: searchTerm }));
-    navigate(`/collections/all?search=${searchTerm}`);
+    router.push(`/collections/all?search=${searchTerm}`);
     setIsOpen(false);
   };
 
@@ -43,7 +46,6 @@ const SearchBar = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="bg-gray-100 px-4 py-2 pl-2 pr-12 rounded-lg focus:outline-none w-full placeholder:text-gray-700"
             />
-            {/* search icon */}
             <button
               type="submit"
               className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-600 hover:text-gray-800"
@@ -51,7 +53,6 @@ const SearchBar = () => {
               <HiMagnifyingGlass className="h-6 w-6" />
             </button>
           </div>
-          {/* close icon */}
           <button
             type="button"
             onClick={handleSearchToggle}

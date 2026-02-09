@@ -1,7 +1,9 @@
+"use client";
+
 import React, { useState, useRef, useEffect } from "react";
-import { Link, NavLink } from "react-router-dom";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
 import {
   HiOutlineHeart,
   HiOutlineShoppingBag,
@@ -10,13 +12,8 @@ import {
   HiChevronDown,
 } from "react-icons/hi2";
 
-import nevlogo from "../../assets/images/ui/nev-logo.png";
-import profileImg from "../../assets/images/ui/profile-img.png";
 import CartSidebar from "../cart/CartSidebar";
 
-// ---------------------------
-// CLICK OUTSIDE DROPDOWN
-// ---------------------------
 function useClickOutside(cb) {
   const ref = useRef();
 
@@ -33,18 +30,14 @@ function useClickOutside(cb) {
 }
 
 const handleLogout = () => {
-  localStorage.clear();        // deletes everything from localStorage
-  // OR if you only want to remove token:
-  // localStorage.removeItem("token");
-
-  // optional: redirect to login page
-  window.location.href = "/"; 
+  localStorage.clear();
+  window.location.href = "/";
 };
 
 const navigation = [
   { name: "Home", to: "/" },
   { name: "About Us", to: "/aboutus" },
-  { name: "Shop", to: "/collections/:collection" },
+  { name: "Shop", to: "/collections/all" },
   { name: "Virtual Try-On", to: "/virtualtryon" },
   { name: "AI Stylist", to: "/aistylist" },
 ];
@@ -53,12 +46,12 @@ const Navbar = () => {
   const { user } = useSelector((state) => state.auth);
   const { wishlist } = useSelector((state) => state.wishlist);
   const { cart } = useSelector((state) => state.cart);
-  const navigate = useNavigate();
-  
+  const router = useRouter();
+  const pathname = usePathname();
+
   const isLoggedIn = Boolean(user);
   const wishlistCount = wishlist?.items?.length || 0;
   const cartItemCount = cart?.items?.length || 0;
-  // const isLoggedIn = true;
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -66,42 +59,43 @@ const Navbar = () => {
 
   const profileRef = useClickOutside(() => setProfileOpen(false));
 
+  const isActive = (to) => {
+    if (to === "/") return pathname === "/";
+    return pathname.startsWith(to);
+  };
+
   return (
     <>
-      {/* MAIN NAV */}
       <header className="sticky top-0 z-50 bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-[74px] flex items-center justify-between">
-            {/* ------------------ LOGO ------------------ */}
-            <Link to="/" className="flex items-center gap-1">
-              <img src={nevlogo} className="h-[64px]" alt="logo" />
+            {/* LOGO */}
+            <Link href="/" className="flex items-center gap-1">
+              <img src="/images/ui/nev-logo.png" className="h-[64px]" alt="logo" />
             </Link>
 
-            {/* ------------------ CENTER NAV (PUBLIC FOR ALL USERS) ------------------ */}
+            {/* CENTER NAV */}
             <nav className="hidden md:flex gap-10">
               {navigation.map((item) => (
-                <NavLink
+                <Link
                   key={item.name}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `relative text-[16px] transition text-shadow-[0px_1px_2px_#00000040] font-normal ${
-                      isActive
-                        ? "text-[#E1B291] after:absolute  after:left-0 after:w-full  after:bg-[#E1B291]"
-                        : "text-[#374151] hover:text-[#E1B291]"
-                    }`
-                  }
+                  href={item.to}
+                  className={`relative text-[16px] transition text-shadow-[0px_1px_2px_#00000040] font-normal ${
+                    isActive(item.to)
+                      ? "text-[#E1B291] after:absolute after:left-0 after:w-full after:bg-[#E1B291]"
+                      : "text-[#374151] hover:text-[#E1B291]"
+                  }`}
                 >
                   {item.name}
-                </NavLink>
+                </Link>
               ))}
             </nav>
 
-            {/* ------------------ RIGHT SIDE ------------------ */}
+            {/* RIGHT SIDE */}
             <div className="flex items-center gap-4">
-              {/* BEFORE LOGIN BUTTONS */}
+              {/* BEFORE LOGIN */}
               {!isLoggedIn && (
                 <div className="hidden sm:flex items-center gap-4">
-                  {/* Cart Button for Guests */}
                   <button
                     onClick={() => setCartOpen(true)}
                     className="relative text-gray-700 hover:text-[#DDAE8C] transition"
@@ -114,16 +108,14 @@ const Navbar = () => {
                       </span>
                     )}
                   </button>
-
                   <Link
-                    to="/login"
+                    href="/login"
                     className="px-6 py-2 border border-gray-800 rounded-full text-gray-900 hover:bg-gray-100"
                   >
                     Sign In
                   </Link>
-
                   <Link
-                    to="/register"
+                    href="/register"
                     className="px-6 py-2 rounded-full text-white bg-gradient-to-r from-[#2B2B2B] to-[#DDAE8C]"
                   >
                     Get Started
@@ -131,10 +123,9 @@ const Navbar = () => {
                 </div>
               )}
 
-              {/* AFTER LOGIN ACTIONS */}
+              {/* AFTER LOGIN */}
               {isLoggedIn && (
                 <>
-                  {/* Cart Button */}
                   <button
                     onClick={() => setCartOpen(true)}
                     className="hidden sm:flex relative text-gray-700 hover:text-[#DDAE8C] transition"
@@ -148,11 +139,8 @@ const Navbar = () => {
                     )}
                   </button>
 
-                  {/* Wishlist */}
                   <button
-                    onClick={() => {
-                      navigate("/profile", { state: { activeTab: "wishlist" } });
-                    }}
+                    onClick={() => router.push("/profile?tab=wishlist")}
                     className="hidden sm:flex relative text-gray-700 hover:text-[#DDAE8C] transition"
                   >
                     <HiOutlineHeart className="w-6 h-6" />
@@ -163,53 +151,42 @@ const Navbar = () => {
                     )}
                   </button>
 
-                  {/* Profile Dropdown */}
                   <div className="relative hidden sm:block" ref={profileRef}>
                     <button
                       onClick={() => setProfileOpen((prev) => !prev)}
                       className="flex items-center gap-1"
                     >
                       <img
-                        src={profileImg}
+                        src="/images/ui/profile-img.png"
                         className="h-11 w-11 rounded-full border border-[#DDAE8C]"
                         alt="avatar"
                       />
                       <HiChevronDown
-                        className={`w-5 h-5 transition ${
-                          profileOpen ? "rotate-180" : ""
-                        }`}
+                        className={`w-5 h-5 transition ${profileOpen ? "rotate-180" : ""}`}
                       />
                     </button>
 
                     {profileOpen && (
                       <div className="absolute right-0 mt-2 w-44 bg-white shadow-lg rounded-xl py-2 text-sm">
-                        <Link
-                          to="/profile"
-                          className="block px-4 py-2 hover:bg-gray-50"
-                        >
+                        <Link href="/profile" className="block px-4 py-2 hover:bg-gray-50">
                           My Account
                         </Link>
-
-                        <Link
-                          to="/edit-avatar"
-                          className="block px-4 py-2 hover:bg-gray-50"
-                        >
+                        <Link href="/edit-avatar" className="block px-4 py-2 hover:bg-gray-50">
                           Edit Avatar
                         </Link>
-
-                <button
-          className="w-full text-left px-4 py-2 hover:bg-gray-50"
-          onClick={() => handleLogout()}
-        >
-          Logout
-        </button>
+                        <button
+                          className="w-full text-left px-4 py-2 hover:bg-gray-50"
+                          onClick={() => handleLogout()}
+                        >
+                          Logout
+                        </button>
                       </div>
                     )}
                   </div>
                 </>
               )}
 
-              {/* MOBILE MENU BUTTON */}
+              {/* MOBILE MENU */}
               <button
                 onClick={() => setMobileOpen((prev) => !prev)}
                 className="md:hidden text-gray-700 hover:text-[#E1B291]"
@@ -224,30 +201,24 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* ------------------ MOBILE NAV ------------------ */}
+        {/* MOBILE NAV */}
         {mobileOpen && (
           <div className="md:hidden bg-white border-t px-4 py-4 space-y-4">
-            {/* Public navigation links (visible for all users) */}
             {navigation.map((item) => (
-              <NavLink
+              <Link
                 key={item.name}
-                to={item.to}
+                href={item.to}
                 className="block text-gray-800 py-2"
                 onClick={() => setMobileOpen(false)}
               >
                 {item.name}
-              </NavLink>
+              </Link>
             ))}
-
             <hr />
-
             {isLoggedIn ? (
               <>
                 <button
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setCartOpen(true);
-                  }}
+                  onClick={() => { setMobileOpen(false); setCartOpen(true); }}
                   className="flex items-center gap-2 text-gray-700 relative w-full text-left"
                 >
                   <HiOutlineShoppingBag className="w-6 h-6" />
@@ -258,13 +229,9 @@ const Navbar = () => {
                     </span>
                   )}
                 </button>
-
                 <Link
-                  to="/profile"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    navigate("/profile", { state: { activeTab: "wishlist" } });
-                  }}
+                  href="/profile?tab=wishlist"
+                  onClick={() => setMobileOpen(false)}
                   className="flex items-center gap-2 text-gray-700 relative"
                 >
                   <HiOutlineHeart className="w-6 h-6" />
@@ -274,26 +241,15 @@ const Navbar = () => {
                     </span>
                   )}
                 </Link>
-
                 <hr />
-
-                <Link to="/profile" className="block py-2">
-                  My Account
-                </Link>
-
-                <Link to="/edit-avatar" className="block py-2 text-[#E88A39]">
-                  Edit Avatar
-                </Link>
-
-                <button className="block py-2 text-left">Logout</button>
+                <Link href="/profile" className="block py-2">My Account</Link>
+                <Link href="/edit-avatar" className="block py-2 text-[#E88A39]">Edit Avatar</Link>
+                <button className="block py-2 text-left" onClick={handleLogout}>Logout</button>
               </>
             ) : (
               <>
                 <button
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setCartOpen(true);
-                  }}
+                  onClick={() => { setMobileOpen(false); setCartOpen(true); }}
                   className="flex items-center gap-2 text-gray-700 relative w-full text-left py-2"
                 >
                   <HiOutlineShoppingBag className="w-6 h-6" />
@@ -304,18 +260,10 @@ const Navbar = () => {
                     </span>
                   )}
                 </button>
-
-                <Link
-                  to="/login"
-                  className="block py-2 border border-gray-800 rounded-full text-center"
-                >
+                <Link href="/login" className="block py-2 border border-gray-800 rounded-full text-center">
                   Sign In
                 </Link>
-
-                <Link
-                  to="/register"
-                  className="block py-2 rounded-full text-center text-white bg-gradient-to-r from-[#2B2B2B] to-[#DDAE8C]"
-                >
+                <Link href="/register" className="block py-2 rounded-full text-center text-white bg-gradient-to-r from-[#2B2B2B] to-[#DDAE8C]">
                   Get Started
                 </Link>
               </>
@@ -324,7 +272,6 @@ const Navbar = () => {
         )}
       </header>
 
-      {/* Cart Sidebar */}
       <CartSidebar isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   );

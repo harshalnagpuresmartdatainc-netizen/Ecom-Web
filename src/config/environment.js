@@ -1,5 +1,5 @@
 const APP_ENV =
-  import.meta.env.VITE_APP_ENV || import.meta.env.MODE || "local";
+  process.env.NEXT_PUBLIC_APP_ENV || process.env.NODE_ENV || "local";
 
 const normalizeBaseUrl = (url) =>
   typeof url === "string" ? url.replace(/\/+$/, "") : "";
@@ -7,14 +7,14 @@ const normalizeBaseUrl = (url) =>
 const RESOLVED_BASE_URL = (() => {
   const candidates = {
     local:
-      import.meta.env.VITE_API_BASE_URL_LOCAL ||
-      import.meta.env.VITE_API_BASE_URL,
+      process.env.NEXT_PUBLIC_API_BASE_URL_LOCAL ||
+      process.env.NEXT_PUBLIC_API_BASE_URL,
     staging:
-      import.meta.env.VITE_API_BASE_URL_STAGING ||
-      import.meta.env.VITE_API_BASE_URL,
+      process.env.NEXT_PUBLIC_API_BASE_URL_STAGING ||
+      process.env.NEXT_PUBLIC_API_BASE_URL,
     production:
-      import.meta.env.VITE_API_BASE_URL_PRODUCTION ||
-      import.meta.env.VITE_API_BASE_URL,
+      process.env.NEXT_PUBLIC_API_BASE_URL_PRODUCTION ||
+      process.env.NEXT_PUBLIC_API_BASE_URL,
   };
 
   const explicit = candidates[APP_ENV];
@@ -22,9 +22,7 @@ const RESOLVED_BASE_URL = (() => {
     return normalizeBaseUrl(explicit);
   }
 
-  // const fallback =
-  //   import.meta.env.VITE_API_BASE_URL || "http://localhost:9184";
-  // return normalizeBaseUrl(fallback);
+  return "";
 })();
 
 export const environment = Object.freeze({
